@@ -1,0 +1,1991 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>대치동장원장 과외 전략 육각형 진단</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            padding: 30px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header .subtitle {
+            font-size: 1.3rem;
+            opacity: 0.95;
+            margin-bottom: 10px;
+        }
+
+        .header .description {
+            font-size: 1.1rem;
+            opacity: 0.85;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .stats-banner {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.95);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+            overflow: hidden;
+        }
+
+        .chart-section {
+            padding: 40px;
+            background: linear-gradient(135deg, #f8f9ff 0%, #e3f2fd 100%);
+            position: relative;
+        }
+
+        .chart-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+        }
+
+        .profile-section {
+            margin-bottom: 30px;
+        }
+
+        .profile-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .profile-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .probability-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .profile-btn {
+            padding: 12px 16px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .profile-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .profile-btn:hover::before {
+            left: 100%;
+        }
+
+        .profile-btn.ideal { background: linear-gradient(135deg, #27ae60, #2ecc71); color: white; }
+        .profile-btn.high { background: linear-gradient(135deg, #2ecc71, #58d68d); color: white; }
+        .profile-btn.mid { background: linear-gradient(135deg, #f39c12, #f1c40f); color: white; }
+        .profile-btn.low { background: linear-gradient(135deg, #e67e22, #f39c12); color: white; }
+        .profile-btn.need { background: linear-gradient(135deg, #e74c3c, #ec7063); color: white; }
+        .profile-btn.prob-9 { background: linear-gradient(135deg, #e74c3c, #c0392b); color: white; font-size: 0.85rem; }
+        .profile-btn.prob-90 { background: linear-gradient(135deg, #27ae60, #229954); color: white; font-size: 0.85rem; }
+
+        .profile-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+
+        .chart-container {
+            position: relative;
+            margin: 30px 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #hexChart {
+            border-radius: 15px;
+            background: white;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+
+        .chart-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 10;
+            background: rgba(255,255,255,0.95);
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .overlay-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .overlay-score {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .legend-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+            transition: transform 0.2s ease;
+        }
+
+        .legend-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            margin-right: 12px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .legend-text {
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .score-dashboard {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .score-card {
+            text-align: center;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .score-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+        }
+
+        .score-value {
+            font-size: 2.2rem;
+            font-weight: bold;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .score-label {
+            font-size: 0.85rem;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .scale-guide {
+            margin-top: 25px;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+
+        .scale-guide h4 {
+            margin-bottom: 15px;
+            color: #333;
+            font-size: 1.1rem;
+        }
+
+        .scale-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            padding: 8px;
+            border-radius: 8px;
+            transition: background 0.2s ease;
+        }
+
+        .scale-item:hover {
+            background: #f8f9ff;
+        }
+
+        .scale-color {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            margin-right: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .details-section {
+            padding: 40px;
+            background: #fafbff;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 25px;
+            color: #333;
+            text-align: center;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 2px;
+        }
+
+        .tabs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .tab {
+            padding: 15px 12px;
+            cursor: pointer;
+            border: none;
+            background: white;
+            font-size: 0.9rem;
+            color: #666;
+            transition: all 0.3s ease;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tab::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .tab.active::before {
+            transform: scaleX(1);
+        }
+
+        .tab.active {
+            color: #667eea;
+            background: #f8f9ff;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.15);
+        }
+
+        .tab:hover {
+            background: #f8f9ff;
+            transform: translateY(-2px);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .ability-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .ability-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 30px;
+            position: relative;
+        }
+
+        .ability-header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: rgba(255,255,255,0.3);
+        }
+
+        .ability-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .ability-title h3 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+
+        .ability-subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .ability-stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-item .number {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .stat-item .label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .ability-body {
+            padding: 30px;
+        }
+
+        .concept-box {
+            background: linear-gradient(135deg, #f8f9ff, #e3f2fd);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            border-left: 5px solid #667eea;
+            position: relative;
+        }
+
+        .concept-box::before {
+            content: '💡';
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 1.5rem;
+        }
+
+        .concept-title {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .key-components {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .component-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+            border-left: 4px solid #667eea;
+            transition: transform 0.2s ease;
+        }
+
+        .component-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .component-title {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .component-desc {
+            color: #666;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .scale-evaluation {
+            margin-top: 30px;
+        }
+
+        .scale-evaluation h4 {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .scale-cards {
+            display: grid;
+            gap: 15px;
+        }
+
+        .scale-card {
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: transform 0.2s ease;
+        }
+
+        .scale-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .scale-header {
+            padding: 18px 25px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .scale-header::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255,255,255,0.1);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .scale-header:hover::after {
+            opacity: 1;
+        }
+
+        .scale-5 .scale-header { background: linear-gradient(135deg, #27ae60, #2ecc71); color: white; }
+        .scale-4 .scale-header { background: linear-gradient(135deg, #2ecc71, #58d68d); color: white; }
+        .scale-3 .scale-header { background: linear-gradient(135deg, #f39c12, #f1c40f); color: white; }
+        .scale-2 .scale-header { background: linear-gradient(135deg, #e67e22, #f39c12); color: white; }
+        .scale-1 .scale-header { background: linear-gradient(135deg, #e74c3c, #ec7063); color: white; }
+
+        .scale-toggle {
+            font-size: 1.2rem;
+            font-weight: bold;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s ease;
+        }
+
+        .scale-content {
+            display: none;
+            padding: 25px;
+            background: #fafbff;
+        }
+
+        .scale-content.active {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; max-height: 0; }
+            to { opacity: 1; max-height: 500px; }
+        }
+
+        .criteria-list {
+            list-style: none;
+        }
+
+        .criteria-item {
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+            position: relative;
+            padding-left: 30px;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .criteria-item:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #27ae60;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .criteria-item:last-child {
+            border-bottom: none;
+        }
+
+        .quote-box {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .quote-box::before {
+            content: '"';
+            position: absolute;
+            top: -10px;
+            left: 20px;
+            font-size: 4rem;
+            opacity: 0.3;
+        }
+
+        .quote-text {
+            font-size: 1.1rem;
+            font-style: italic;
+            line-height: 1.6;
+            position: relative;
+            z-index: 1;
+        }
+
+        .quote-author {
+            margin-top: 15px;
+            text-align: right;
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 1200px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2.2rem;
+            }
+            
+            .key-components {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .tabs {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .profile-buttons {
+                grid-template-columns: 1fr;
+            }
+            
+            .score-dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-banner {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .methodology-highlight {
+            background: linear-gradient(135deg, #fff5f5, #fef5e7);
+            border: 2px solid #f39c12;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .methodology-highlight .title {
+            font-weight: bold;
+            color: #e67e22;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .progress-indicator {
+            width: 100%;
+            height: 8px;
+            background: #eee;
+            border-radius: 4px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 4px;
+            transition: width 0.8s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>대치동장원장 과외 전략 육각형 진단</h1>
+            <div class="subtitle">Tutoring Strategy Hexagonal Assessment by 대치동장원장</div>
+            <div class="description">"소개의 함정에서 벗어나 9%→90% 성공확률을 만드는 체계적 과외 설계 시스템"</div>
+        </div>
+
+        <div class="stats-banner">
+            <div class="stat-card">
+                <div class="stat-number">9%</div>
+                <div class="stat-label">일반적인 과외 성공률</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">90%</div>
+                <div class="stat-label">시스템적 접근 시 성공률</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">3단계</div>
+                <div class="stat-label">대치동장원장 성공 시스템</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">23년</div>
+                <div class="stat-label">대치동 현장 경험</div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="chart-section">
+                <div class="profile-section">
+                    <div class="profile-title">🎯 진단 프로필 선택</div>
+                    <div class="profile-buttons">
+                        <button class="profile-btn ideal" onclick="setProfile('ideal')">상위 0.1% 수준</button>
+                        <button class="profile-btn high" onclick="setProfile('high')">상위권 부모</button>
+                        <button class="profile-btn mid" onclick="setProfile('mid')">중위권 부모</button>
+                        <button class="profile-btn low" onclick="setProfile('low')">하위권 부모</button>
+                        <button class="profile-btn need" onclick="setProfile('need')">개선 필요</button>
+                        <button class="profile-btn" onclick="setProfile('custom')" style="background: linear-gradient(135deg, #9b59b6, #8e44ad); color: white;">맞춤 설정</button>
+                    </div>
+                    
+                    <div class="profile-title" style="margin-top: 20px;">📊 확률 기반 분석</div>
+                    <div class="probability-buttons">
+                        <button class="profile-btn prob-9" onclick="setProfile('prob9')">9% 일반 확률</button>
+                        <button class="profile-btn prob-90" onclick="setProfile('prob90')">90% 시스템 확률</button>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="hexChart" width="450" height="450"></canvas>
+                    <div class="chart-overlay">
+                        <div class="overlay-title">종합 점수</div>
+                        <div class="overlay-score" id="overlayScore">15.0</div>
+                    </div>
+                </div>
+
+                <div class="legend-container">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: linear-gradient(135deg, #e74c3c, #c0392b);"></div>
+                        <div class="legend-text">목표 설계</div>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: linear-gradient(135deg, #f39c12, #e67e22);"></div>
+                        <div class="legend-text">정보 극복</div>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: linear-gradient(135deg, #f1c40f, #f39c12);"></div>
+                        <div class="legend-text">선발 시스템</div>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: linear-gradient(135deg, #2ecc71, #27ae60);"></div>
+                        <div class="legend-text">관리 시스템</div>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: linear-gradient(135deg, #3498db, #2980b9);"></div>
+                        <div class="legend-text">확률 개선</div>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: linear-gradient(135deg, #9b59b6, #8e44ad);"></div>
+                        <div class="legend-text">매니저 역할</div>
+                    </div>
+                </div>
+
+                <div class="score-dashboard">
+                    <div class="score-card">
+                        <div class="score-value" id="totalScore">15.0</div>
+                        <div class="score-label">총점 / 30</div>
+                        <div class="progress-indicator">
+                            <div class="progress-bar" id="totalProgress" style="width: 50%;"></div>
+                        </div>
+                    </div>
+                    <div class="score-card">
+                        <div class="score-value" id="avgScore">2.5</div>
+                        <div class="score-label">평균 / 5</div>
+                        <div class="progress-indicator">
+                            <div class="progress-bar" id="avgProgress" style="width: 50%;"></div>
+                        </div>
+                    </div>
+                    <div class="score-card">
+                        <div class="score-value" id="successRate">15%</div>
+                        <div class="score-label">예상 성공률</div>
+                        <div class="progress-indicator">
+                            <div class="progress-bar" id="successProgress" style="width: 15%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="scale-guide">
+                    <h4>🎯 평가 기준 가이드</h4>
+                    <div class="scale-item">
+                        <div class="scale-color" style="background: linear-gradient(135deg, #27ae60, #2ecc71);"></div>
+                        <span>5점: 상위 0.1% 시스템 완성</span>
+                    </div>
+                    <div class="scale-item">
+                        <div class="scale-color" style="background: linear-gradient(135deg, #2ecc71, #58d68d);"></div>
+                        <span>4점: 상위권 전략적 접근</span>
+                    </div>
+                    <div class="scale-item">
+                        <div class="scale-color" style="background: linear-gradient(135deg, #f39c12, #f1c40f);"></div>
+                        <span>3점: 중위권 기본 실행</span>
+                    </div>
+                    <div class="scale-item">
+                        <div class="scale-color" style="background: linear-gradient(135deg, #e67e22, #f39c12);"></div>
+                        <span>2점: 하위권 부분적 시도</span>
+                    </div>
+                    <div class="scale-item">
+                        <div class="scale-color" style="background: linear-gradient(135deg, #e74c3c, #c0392b);"></div>
+                        <span>1점: 소개 의존, 시스템 부재</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="details-section">
+                <div class="section-title">📋 6대 핵심 역량 상세 분석</div>
+                
+                <div class="tabs">
+                    <button class="tab active" onclick="showTab(0)">🎯 목표설계</button>
+                    <button class="tab" onclick="showTab(1)">🔍 정보극복</button>
+                    <button class="tab" onclick="showTab(2)">👥 선발시스템</button>
+                    <button class="tab" onclick="showTab(3)">⚙️ 관리시스템</button>
+                    <button class="tab" onclick="showTab(4)">📈 확률개선</button>
+                    <button class="tab" onclick="showTab(5)">🎖️ 매니저역할</button>
+                </div>
+
+                <!-- 목표 설계 능력 탭 -->
+                <div class="tab-content active">
+                    <div class="ability-card">
+                        <div class="ability-header">
+                            <div class="ability-icon">🎯</div>
+                            <div class="ability-title">
+                                <h3>과외 목표 설계 능력</h3>
+                                <div class="ability-subtitle">4가지 체크포인트 시스템화 역량</div>
+                            </div>
+                            <div class="ability-stats">
+                                <div class="stat-item">
+                                    <div class="number">4개</div>
+                                    <div class="label">필수 체크포인트</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="number">SMART</div>
+                                    <div class="label">목표 설정 원칙</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="number">100%</div>
+                                    <div class="label">구체화 필요</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="ability-body">
+                            <div class="concept-box">
+                                <div class="concept-title">대치동장원장 핵심 메시지</div>
+                                "성공적인 과외의 첫걸음은 명확한 목표 설정입니다. 마치 건축 설계도를 그리듯, 과외를 통해 얻고자 하는 구체적인 결과물을 상세하게 정의해야 합니다."
+                            </div>
+
+                            <div class="methodology-highlight">
+                                <div class="title">📋 4가지 필수 체크포인트</div>
+                                <p>과목·범위 → 교재·자료 → 기한·횟수 → 개별 지도포인트 순서로 체계적 설계</p>
+                            </div>
+
+                            <div class="key-components">
+                                <div class="component-card">
+                                    <div class="component-title">📚 과목 및 범위 설정</div>
+                                    <div class="component-desc">어떤 과목을 학습할 것인가? 학습 범위는 어디까지인가? 특정 단원이나 영역에 집중할 것인가?</div>
+                                </div>
+                                <div class="component-card">
+                                    <div class="component-title">📖 교재 및 자료 선정</div>
+                                    <div class="component-desc">목표에 맞는 최적의 교재와 학습 자료를 선정. 특정 문제집 지정 여부 결정</div>
+                                </div>
+                                <div class="component-card">
+                                    <div class="component-title">⏰ 기한 및 횟수 계획</div>
+                                    <div class="component-desc">언제까지 목표 달성할 것인가? 총 과외 횟수와 회당 시간, 완독/마스터 횟수</div>
+                                </div>
+                                <div class="component-card">
+                                    <div class="component-title">👶 개별 지도 포인트</div>
+                                    <div class="component-desc">아이의 학습 성향과 특성을 고려한 구체적인 지도 요청 사항</div>
+                                </div>
+                            </div>
+
+                            <div class="quote-box">
+                                <div class="quote-text">하버드 교육대학원의 연구에 따르면, 학습 목표가 구체적일수록 학생의 성취도는 향상됩니다.</div>
+                                <div class="quote-author">- Locke & Latham, 2002</div>
+                            </div>
+
+                            <div class="scale-evaluation">
+                                <h4>📊 5단계 평가 기준</h4>
+                                <div class="scale-cards">
+                                    <div class="scale-card scale-5">
+                                        <div class="scale-header" onclick="toggleScale(this)">
+                                            <span>5점 - 상위 0.1% 완벽한 시스템 설계</span>
+                                            <div class="scale-toggle">+</div>
+                                        </div>
+                                        <div class="scale-content">
+                                            <ul class="criteria-list">
+                                                <li class="criteria-item">SMART 목표 설정 원칙을 완벽히 적용하여 구체적이고 측정 가능한 목표 설정</li>
+                                                <li class="criteria-item">아이의 학습 성향, 약점, 강점을 종합적으로 분석하여 맞춤형 지도 포인트 제시</li>
+                                                <li class="criteria-item">단기, 중기, 장기 목표를 체계적으로 연계하여 전체적인 학습 로드맵 구성</li>
+                                                <li class="criteria-item">목표 달성 가능성을 정량적으로 분석하고 리스크 요소까지 고려한 계획 수립</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+
+                                    <div class="scale-card scale-4">
+                                        <div class="scale-header" onclick="toggleScale(this)">
+                                            <span>4점 - 상위권 체계적 접근</span>
+                                            <div class="scale-toggle">+</div>
+                                        </div>
+                                        <div class="scale-content">
+                                            <ul class="criteria-list">
+                                                <li class="criteria-item">4가지 체크포인트를 대부분 구체적으로 설정하지만 일부 모호한 부분 존재</li>
+                                                <li class="criteria-item">아이의 특성을 어느 정도 파악하여 기본적인 맞춤 지도 방향 제시</li>
+                                                <li class="criteria-item">현실적인 기한과 범위를 설정하지만 세부 계획에서 보완 필요</li>
+                                                <li class="criteria-item">선생님과의 소통을 통해 목표를 조율하고 개선하려는 의지 보임</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+
+                                    <div class="scale-card scale-3">
+                                        <div class="scale-header" onclick="toggleScale(this)">
+                                            <span>3점 - 중위권 기본 실행</span>
+                                            <div class="scale-toggle">+</div>
+                                        </div>
+                                        <div class="scale-content">
+                                            <ul class="criteria-list">
+                                                <li class="criteria-item">기본적인 목표 설정은 하지만 구체성과 명확성이 부족</li>
+                                                <li class="criteria-item">과목과 범위는 정하지만 세부적인 지도 포인트가 모호</li>
+                                                <li class="criteria-item">교재 선정을 대부분 선생님에게 의존하는 경향</li>
+                                                <li class="criteria-item">기한 설정이 다소 비현실적이거나 너무 여유로운 경우가 있음</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+
+                                    <div class="scale-card scale-2">
+                                        <div class="scale-header" onclick="toggleScale(this)">
+                                            <span>2점 - 하위권 부분적 시도</span>
+                                            <div class="scale-toggle">+</div>
+                                        </div>
+                                        <div class="scale-content">
+                                            <ul class="criteria-list">
+                                                <li class="criteria-item">"성적 향상"과 같은 추상적인 목표만 제시</li>
+                                                <li class="criteria-item">아이의 개별 특성에 대한 이해와 분석이 부족</li>
+                                                <li class="criteria-item">과외 범위와 방향에 대한 구체적인 계획 부재</li>
+                                                <li class="criteria-item">선생님에게 모든 것을 맡기는 수동적인 태도</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+
+                                    <div class="scale-card scale-1">
+                                        <div class="scale-header" onclick="toggleScale(this)">
+                                            <span>1점 - 소개 의존, 목표 설정 부재</span>
+                                            <div class="scale-toggle">+</div>
+                                        </div>
+                                        <div class="scale-content">
+                                            <ul class="criteria-list">
+                                                <li class="criteria-item">명확한 목표 설정 없이 과외를 시작</li>
+                                                <li class="criteria-item">아이의 현재 수준과 필요사항에 대한 파악 부족</li>
+                                                <li class="criteria-item">과외의 방향성과 기대 성과에 대한 고민 부재</li>
+                                                <li class="criteria-item">목표 설정의 중요성에 대한 인식 자체가 부족</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 정보 비대칭 극복 능력 탭 -->
+                <div class="tab-content">
+                    <div class="ability-card">
+                        <div class="ability-header">
+                            <div class="ability-icon">🔍</div>
+                            <div class="ability-title">
+                                <h3>정보 비대칭 극복 능력</h3>
+                                <div class="ability-subtitle">'소개의 함정'에서 벗어나는 검증 시스템</div>
+                            </div>
+                            <div class="ability-stats">
+                                <div class="stat-item">
+                                    <div class="number">100%</div>
+                                    <div class="label">소개 의존 위험</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="number">9%</div>
+                                    <div class="label">일반적 성공률</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="number">0%</div>
+                                    <div class="label">검증 없는 성공</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="ability-body">
+                            <div class="concept-box">
+                                <div class="concept-title">대치동장원장 핵심 통찰</div>
+                                "정보의 비대칭이 가장 심한 교육 상품이 과외입니다. '옆집 아이가 성적 올랐다던데...' 이런 소개에 의존한 과외 선택은 실패 확률을 높이는 지름길입니다."
+                            </div>
+
+                            <div class="methodology-highlight">
+                                <div class="title">⚠️ 소개의 함정 요소들</div>
+                                <p>경력 부풀리기 → 우연한 성공 사례 → 검증 불가능한 정보 → 친분에 의한 판단 착오</p>
+                            </div>
+
+                            <div class="key-components">
+                                <div class="component-card">
+                                    <div class="component-title">🚫 소개 의존 탈피</div>
+                                    <div class="component-desc">지인 소개나 추천에만 의존하지 않고 객관적 검증 프로세스 구축</div>
+                                </div>
+                                <div class="component-card">
+                                    <div class="component-title">📊 정보 비대칭 인식</div>
+                                    <div class="component-desc">과외 시장의 정보 불균형 문제를 이해하고 체계적 대응</div>
+                                </div>
+                                <div class="component-card">
+                                    <div class="component-title">🔍 검증 시스템 구축</div>
+                                    <div class="component-desc">다양한 경로를 통한 후보 확보와 객관적 평가 기준 적용</div>
+                                </div>
+                                <div class="component-card">
+                                    <div class="component-title">🎯 선택 기준 명확화</div>
+                                    <div class="component-desc">감정이나 인상이 아닌 데이터 기반의 합리적 선택</div>
+                                </div>
+                            </div>
+
+                            <div class="quote-box">
+                                <div class="quote-text">제가 운영하는 대치동 스터디PT에서도 좋은 성장과 성과를 동시에 만들어낸 우수한 학생은 동생이나 친척을 데려오지만, 학교 친구에게는 절대로 추천하지 않고 심지어 숨기는 모습을 너무 자주 봅니다.</div>
+                                <div class="quote-author">- 대치동장원장</div>
+                            </div>
+
+                            <div class="scale-evaluation">
+                                <h4>📊 5단계 평가 기준</h4>
+                                <div class="scale-cards">
+                                    <div class="scale-card scale-5">
+                                        <div class="scale-header" onclick="toggleScale(this)">
+                                            <span>5점 - 완벽한 정보 비대칭 극복</span>
+                                            <div class="scale-toggle">+</div>
+                                        </div>
+                                        <div class="scale-content">
+                                            <ul class="criteria-list">
+                                                <li class="criteria-item">소개의 함정을 완전히 인식하고 객관적 검증 시스템을 구축</li>
+                                                <li class="criteria-item">다양한 플랫폼과 경로를 활용하여 검증된 후보 풀을 확보</li>
+                                                <li class="criteria-item">정보 비대칭 상황에서 자신이 주도권을 가지는 전략 수립</li>
+                                                <li class="criteria-item">과외 시장의 구조적 문제를 이해하고 시스템적으로 대응</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+
+                                    <div class="scale-card scale-4">
+                                        <div class="scale-header" onclick="toggleScale(this)">
+                                            <span>4점 - 검증 시스템 기본 구축</span>
+                                            <div class="scale-toggle">+</div>
+                                        </div>
+                                        <div class="scale-content">
+                                            <ul class="criteria-list">
+                                                <li class="criteria-item">소개에만 의존하지 않고 추가적인 검증 과정을 거침</li>
+                                                <li class="criteria-item">2-3개의 경로를 통해 후보를 확보하려 노력</li>
+                                                <li class="criteria-item">정보 비대칭의 문제를 어느 정도 인식하고 있음</li>
+                                                <li class="criteria-item">객관적 기준보다는 직관에 의존하는 경향 있음</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+
+                                    <div class="scale-card scale-3">
+                                        <div class="scale-header" onclick="toggleScale(this)">
+                                            <span>3점 - 부분적 검증 시도</span>
+                                            <div class="scale-toggle">+</div>
+                                        </div>
+                                        <div class="scale-content">
+                                            <ul class="criteria-list">
+                                                <li class="criteria-item">소개받은 정보를 그대로 믿지는 않지만 체계적 검증 부족</li>
+                                                <li class="criteria-item">기본적인 프로필 확인 정도는 하지만 심층적 검증 부족</li>
+                                                <li class="criteria-item">정보 비대칭 문제를 모호하게 인식하고 있음</li>
+                                                <li class="criteria-item">검증의 필요성은 느끼지만 구체적 방법을 모르는 상태</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+
+                                    <div class="scale-card scale-2">
+                                        <div class="scale-header" onclick="toggleScale(this)">
+                                            <span>2점 - 소개 의존적 선택</span>
+                                            <div class="scale-toggle">+</div>
+                                        </div>
+                                        <div class="scale-content">
+                                            <ul class="criteria-list">
+                                                <li class="criteria-item">지인의 소개나 추천에 크게 의존하여 별도 검증 과정 부족</li>
+                                                <li class="criteria-item">학력이나 경력에 대한 구체적 확인 없이 신뢰</li>
+                                                <li class="criteria-item">정보 비대칭 상황을 인식하지 못하고 수동적 위치</li>
+                                                <li class="criteria-item">선생님의 실제 지도 능력보다 인상이나 느낌으로 판단</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+
+                                    <div class="scale-card scale-1">
+                                        <div class="scale-header" onclick="toggleScale(this)">
+                                            <span>1점 - 완전한 소개 의존</span>
+                                            <div class="scale-toggle">+</div>
+                                        </div>
+                                        <div class="scale-content">
+                                            <ul class="criteria-list">
+                                                <li class="criteria-item">검증 과정의 필요성을 전혀 인식하지 못함</li>
+                                                <li class="criteria-item">소개받은 사람이면 무조건 믿고 맡기는 안일한 태도</li>
+                                                <li class="criteria-item">정보 비대칭 상황에서 자신이 불리한 위치에 있음을 모름</li>
+                                                <li class="criteria-item">과외 실패 후에도 시스템적 원인을 찾지 못함</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 선생님 선발 시스템 탭 -->
+                <div class="tab-content">
+                    <div class="ability-card">
+                        <div class="ability-header">
+                            <div class="ability-icon">👥</div>
+                            <div class="ability-title">
+                                <h3>전략적 선생님 선발 시스템</h3>
+                                <div class="ability-subtitle">4단계 체계적 선발 프로세스</div>
+                            </div>
+                            <div class="ability-stats">
+                                <div class="stat-item">
+                                    <div class="number">4단계</div>
+                                    <div class="label">선발 프로세스</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="number">3-4명</div>
+                                    <div class="label">복수 후보 비교</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="number">100%</div>
+                                    <div class="label">시범 과외 필수</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="ability-body">
+                            <div class="concept-box">
+                                <div class="concept-title">대치동장원장 선발 철학</div>
+                                "과외 선생님을 찾는 것은 단순한 만남이 아니라, 우리 아이의 미래를 위한 중요한 '인력 채용' 과정입니다. 따라서 반드시 객관적인 검증 절차를 거쳐야 합니다."
+                            </div>
+
+                            <div class="methodology-highlight">
+                                <div class="title">🎯 4단계 선발 프로세스</div>
+                                <p>서류 검증 → 지도 계획서 → 시범 과외 → 복수 비교 및 아이 의견 존중</p>
+                            </div>
+
+                            <div class="key-components">
+                                <div class="component-card">
+                                    <div class="component-title">📋 서류 검증</div>
+                                    <div class="component-desc">프로필, 학력증명서, 경력증명서 등을 통한 기본 자격 확인. 학력 위조나 경력 부풀리기 방지</div>
+                                </div>
+                                <div class="component-card">
+                                    <div class="component-title">📝 지도 계획서 요청</div>
+                                    <div class="component-desc">설정한 목표를 제시하고 어떻게 달성할 것인지에 대한 구체적인 계획서 요청</div>
+                                </div>
+                                <div class="component-card">
+                                    <div class="component-title">🎯 시범 과외 실시</div>
+                                    <div class="component-desc">30분-1시간 정도 아이가 어려워하는 부분을 직접 설명 들어보는 과정</div>
+                                </div>
+                                <div class="component-card">
+                                    <div class="component-title">⚖️ 복수 후보 비교</div>
+                                    <div class="component-desc">최소 3-4명 후보를 같은 날 연달아 만나보고 아이 의견을 존중하여 최종 결정</div>
+                                </div>
+                            </div>
+
+                            <div class="quote-box">
+                                <div class="quote-text">조지아 대학의 교육심리학 연구에 따르면, 교사와 학생 간의 정서적 연결성은 학습 성과에 직접적인 영향을 미칩니다. 감성이 그릇이고, 이성이 그 위에 얹는 내용물입니다.</div>
+                                <div class="quote-author">- Cornelius-White, 2007</div>
+                            </div>
+
+                            <div class="scale-evaluation">
+                                <h4>📊 5단계 평가 기준</h4>
+                                <div class="scale-cards">
+                                    <div class="scale-card scale-5">
+                                        <div class="scale-header" onclick="toggleScale(this)">
+                                            <span>5점 - 완벽한 4단계 시스템 운영</span>
+                                            <div class="scale-toggle">+</div>
+                                        </div>
+                                        <div class="scale-content">
+                                            <ul class="criteria-list">
+                                                <li class="criteria-item">모든 후보자에게 체계적인 서류 검증과 면접 과정을 실시</li>
+                                                <li class="criteria-item">시범 과외를 통해 지도 방식과 아이와의 매칭도를 종합적으로 평가</li>
+                                                <li class="criteria-item">복수의 후보를 동시에 비교하여 최적의 선택을 위한 객관적 기준 적용</li>
+                                                <li class="criteria-item">다양한 플랫폼과 경로를 활용하여 검증된 후보 풀을 확보</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+
+                                    <div class="scale-card scale-4">
+                                        <div class="scale-header" onclick="toggleScale(this)">
+                                            <span>4점 - 기본 프로세스 실행</span>
+                                            <div class="scale-toggle">+</div>
+                                        </div>
+                                        <div class="scale-content">
+                                            <ul class="criteria-list">
+                                                <li class="criteria-item">기본적인 서류 확인과 면접을 실시하지만 체계성이 다소 부족</li>
+                                                <li class="criteria-item">지도 계획서를 요청하고 검토하지만 전문적 분석에는 한계</li>
+                                                <li class="criteria-item">2-3명의 후보를 비교하여 선택하려는 노력을 보임</li>
+                                                <li class="criteria-item">검증 과정의 중요성을 인지하고 어느 정도 실행</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+
+                                    <div class="scale-card scale-3">
+                                        <div class="scale-header" onclick="toggleScale(this)">
+                                            <span>3점 - 부분적 선발 시도</span>
+                                            <div class="scale-toggle">+</div>
+                                        </div>
+                                        <div class="scale-content">
+                                            <ul class="criteria-list">
+                                                <li class="criteria-item">기본적인 프로필 확인 정도는 하지만 심층적 검증 부족</li>
+                                                <li class="criteria-item">면접이나 시범 과외 없이 결정하는 경우가 많음</li>
+                                                <li class="criteria-item">소개받은 1-2명 중에서만 선택하는 제한적 접근</li>
+                                                <li class="criteria-item">선발 프로세스의 필요성은 느끼지만 구체적 방법을 모름</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+
+                                    <div class="scale-card scale-2">
+                                        <div class="scale-header" onclick="toggleScale(this)">
+                                            <span>2점 - 즉흥적 선택</span>
+                                            <div class="scale-toggle">+</div>
+                                        </div>
+                                        <div class="scale-content">
+                                            <ul class="criteria-list">
+                                                <li class="criteria-item">지인의 소개나 추천에만 의존하여 별도 검증 과정 없음</li>
+                                                <li class="criteria-item">학력이나 경력에 대한 구체적 확인 없이 신뢰</li>
+                                                <li class="criteria-item">첫 번째 후보자와 바로 계약하는 성급한 결정</li>
+                                                <li class="criteria-item">선생님의 실제 지도 능력보다 인상이나 느낌으로 판단</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+
+                                    <div class="scale-card scale-1">
+                                        <div class="scale-header" onclick="toggleScale(this)">
+                                            <span>1점 - 선발 시스템 부재</span>
+                                            <div class="scale-toggle">+</div>
+                                        </div>
+                                        <div class="scale-content">
+                                            <ul class="criteria-list">
+                                                <li class="criteria-item">선발 프로세스의 필요성을 전혀 인식하지 못함</li>
+                                                <li class="criteria-item">소개받은 사람이면 무조건 믿고 맡기는 안일한 태도</li>
+                                                <li class="criteria-item">아이와의 매칭이나 상성을 전혀 고려하지 않음</li>
+                                                <li class="criteria-item">과외 실패 후에도 선발 시스템의 중요성을 깨닫지 못함</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 과외 관리 시스템 탭 -->
+                <div class="tab-content">
+                    <div class="ability-card">
+                        <div class="ability-header">
+                            <div class="ability-icon">⚙️</div>
+                            <div class="ability-title">
+                                <h3>체계적 과외 관리 시스템</h3>
+                                <div class="ability-subtitle">카톡보고+회차관리+인센티브 3중 시스템</div>
+                            </div>
+                            <div class="ability-stats">
+                                <div class="stat-item">
+                                    <div class="number">3중</div>
+                                    <div class="label">관리 시스템</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="number">즉시</div>
+                                    <div class="label">수업 직후 보고</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="number">투명</div>
+                                    <div class="label">회차 카운트</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="ability-body">
+                            <div class="concept-box">
+                                <div class="concept-title">대치동장원장 관리 철학</div>
+                                "최적의 선생님을 선발했다면, 이제 과외 효과를 극대화하기 위한 체계적인 관리 시스템을 구축해야 합니다. 비싼 돈을 지불하는 만큼, 프로페셔널한 관리가 필요합니다."
+                            </div>
+
+                            <div class="methodology-highlight">
+                                <div class="title">⚙️ 3중 관리 시스템</div>
+                                <p>카톡 보고 시스템 + 회차 카운트 관리 + 성과 기반 인센티브 = 90% 성공률</p>
+                            </div>
+
+                            <div class="key-components">
+                                <div class="component-card">
+                                    <div class="component-title">📱 카톡 보고 시스템</div>
+                                    <div class="component-desc">수업 직후 그날의 수업 내용, 아이의 학습 태도, 진도 상황, 과제 등을 카톡으로 보고</div>
+                                </div>
+                                <div class="component-card">
+                                    <div class="component-title">🔢 회차 카운트 관리</div>
+                                    <div class="component-desc">보고 상단에 과외 회차(3회차/총 10회) 기입으로 투명한 관리와 분쟁 방지</div>
+                                </div>
+                                <div class="component-card">
+                                    <div class="component-title">💰 인센티브 시스템</div>
+                                    <div class="component-desc">기본 과외비 + 성실 보고 + 목표 달성 시 추가 인센티브로 동기 부여</div>
+                                </div>
+                                <div class="component-card">
+                                    <div class="component-title">📊 성과 모니터링</div>
+                                    <div class="component-desc">목표 달성률 추적과 지속적인 소통을 통한 방향 조율</div>
+                                </div>
+                            </div>
+
+                            <div class="quote-box">
+                                <div class="quote-text">행동경제학의 '넛지(Nudge)' 이론을 응용한 인센티브 시스템을 구축하세요. 기본급은 시장 평균 또는 약간 낮게 설정하고, 성과 기반 인센티브를 추가하는 것이 효과적입니다.</div>
+                                <div class="quote-author">- 대치동장원장 인센티브 설계법</div>
+                            </div>
+
+                            <div class="scale-evaluation">
+                                <h4>📊 5단계 평가 기준</h4>
+                                <div class="scale-cards">
+                                    <div class="scale-card scale-5">
+                                        <div class="scale-header" onclick="toggleScale(this)">
+                                            <span>5점 - 완벽한 3중 시스템 운영</span>
+                                            <div class="scale-toggle">+</div>
+                                        </div>
+                                        <div class="scale-content">
+                                            <ul class="criteria-list">
+                                                <li class="criteria-item">수업 직후 보고, 회차 관리, 성과 인센티브의 완벽한 시스템 운영</li>
+                                                <li class="criteria-item">데이터 기반 과외 성과 분석 및 개선 방안 지속적 도출</li>
+                                                <li class="criteria-item">선생님의 동기 부여와 책임감 강화를 위한 정교한 인센티브 설계</li>
+                                                <li class="criteria-item">과외 전 과정을 투명하고 체계적으로 문서화하여 관리</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+
+                                    <div class="scale-card scale-4">
+                                        <div class="scale-header" onclick="toggleScale(this)">
+                                            <span>4점 - 기본 시스템 안정 운영</span>
+                                            <div class="scale-toggle">+</div>
+                                        </div>
+                                        <div class="scale-content">
+                                            <ul class="criteria-list">
+                                                <li class="criteria-item">기본적인 보고 시스템과 회차 관리를 안정적으로 운영</li>
+                                                <li class="criteria-item">간단한 형태의 인센티브나 피드백 시스템 적용</li>
+                                                <li class="criteria-item">과외 진행 상황을 주기적으로 점검하고 필요시 조율</li>
+                                                <li class="criteria-item">선생님과의 소통을 통해 문제점을 파악하고 개선 노력</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+
+                                    <div class="scale-card scale-3">
+                                        <div class="scale-header" onclick="toggleScale(this)">
+                                            <span>3점 - 부분적 관리 시도</span>
+                                            <div class="scale-toggle">+</div>
+                                        </div>
+                                        <div class="scale-content">
+                                            <ul class="criteria-list">
+                                                <li class="criteria-item">가끔씩 과외 진행 상황을 확인하지만 체계적이지 않음</li>
+                                                <li class="criteria-item">보고나 관리 시스템 없이 선생님의 자율에 의존</li>
+                                                <li class="criteria-item">문제가 발생했을 때만 개입하는 소극적 관리</li>
+                                                <li class="criteria-item">과외 성과에 대한 객관적 측정 기준 부족</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+
+                                    <div class="scale-card scale-2">
+                                        <div class="scale-header" onclick="toggleScale(this)">
+                                            <span>2점 - 방치형 관리</span>
+                                            <div class="scale-toggle">+</div>
+                                        </div>
+                                        <div class="scale-content">
+                                            <ul class="criteria-list">
+                                                <li class="criteria-item">과외 시작 후 거의 방치하는 수준의 관리</li>
+                                                <li class="criteria-item">선생님과의 소통이 거의 없어 진행 상황 파악 어려움</li>
+                                                <li class="criteria-item">회차나 비용 정산에서 종종 오해나 분쟁 발생</li>
+                                                <li class="criteria-item">과외 효과에 대한 확인 없이 시간만 보내는 경우 빈번</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+
+                                    <div class="scale-card scale-1">
+                                        <div class="scale-header" onclick="toggleScale(this)">
+                                            <span>1점 - 관리 시스템 부재</span>
+                                            <div class="scale-toggle">+</div>
+                                        </div>
+                                        <div class="scale-content">
+                                            <ul class="criteria-list">
+                                                <li class="criteria-item">관리 시스템의 필요성 자체를 인식하지 못함</li>
+                                                <li class="criteria-item">과외를 시작하면 끝날 때까지 아무런 개입 없음</li>
+                                                <li class="criteria-item">선생님에게 완전히 의존하여 부모의 역할 포기</li>
+                                                <li class="criteria-item">과외 성과 부진의 원인을 시스템이 아닌 개인 탓으로만 인식</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 확률 개선 전략 탭 -->
+                <div class="tab-content">
+                    <div class="ability-card">
+                        <div class="ability-header">
+                            <div class="ability-icon">📈</div>
+                            <div class="ability-title">
+                                <h3>확률 개선 전략 능력</h3>
+                                <div class="ability-subtitle">9%→90% 성공확률 향상 전략</div>
+                            </div>
+                            <div class="ability-stats">
+                                <div class="stat-item">
+                                    <div class="number">9%</div>
+                                    <div class="label">일반적 성공률</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="number">90%</div>
+                                    <div class="label">시스템 적용 시</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="number">10배</div>
+                                    <div class="label">확률 개선 효과</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="ability-body">
+                            <div class="concept-box">
+                                <div class="concept-title">대치동장원장 확률 이론</div>
+                                "우리 아이에게 적합한 선생님을 만날 확률을 30%, 내 아이가 그 선생님과 실제로 잘 맞을 확률도 30%라고 가정합시다. 이 1:1 만남에서 성공적인 사례가 나오는 확률은 둘의 곱인 9%입니다."
+                            </div>
+
+                            <div class="methodology-highlight">
+                                <div class="title">🎯 확률 개선 방정식</div>
+                                <p>적합한 선생님 확률(30%) × 매칭 확률(30%) = 9% → 시스템 적용 시 90%</p>
+                            </div>
+
+                            <div class="key-components">
+                                <div class="component-card">
+                                    <div class="component-title">📊 확률 구조 이해</div>
+                                    <div class="component-desc">과외 성공에 영향을 미치는 각종 확률 요소들을 체계적으로 분석</div>
+                                </div>
+                                <div class="component-card">
+                                    <div class="component-title">🎯 변수 통제 전략</div>
+                                    <div class="component-desc">성공 확률을 높이기 위한 각 변수별 개선 방안 수립</div>
+                                </div>
+                                <div class="component-card">
+                                    <div class="component-title">🔧 시스템적 접근</div>
+                                    <div class="component-desc">우연에 의존하지 않고 체계적 프로세스로 성공률 향상</div>
+                                </div>
+                                <div class="component-card">
+                                    <div class="component-title">📈 지속적 최적화</div>
+                                    <div class="component-desc">결과 분석을 통한 시스템 지속적 개선과 확률 향상</div>
+                                </div>
+                            </div>
+
+                            <div class="quote-box">
+                                <div class="quote-text">상위 0.1% 학생들의 부모님들은 과외를 '전략적 교육 투자'로 접근하며, 과학적인 방법으로 관리합니다. 이 9%의 확율을 90% 높이기 위한 명확한 노력을 합니다.</div>
+                                <div class="quote-author">- 대치동장원장</div>
+                            </div>
+
+                            <div class="scale-evaluation">
+                                <h4>📊 5단계 평가 기준</h4>
+                                <div class="scale-cards">
+                                    <div class="scale-card scale-5">
+                                        <div class="scale-header" onclick="toggleScale(this)">
+                                            <span>5점 - 90% 시스템 완성</span>
+                                            <div class="scale-toggle">+</div>
+                                        </div>
+                                        <div class="scale-content">
+                                            <ul class="criteria-list">
+                                                <li class="criteria-item">과외 성공 확률 구조를 완벽히 이해하고 각 변수를 체계적으로 관리</li>
+                                                <li class="criteria-item">목표설정-선발-관리의 통합 시스템으로 90% 성공률 달성</li>
+                                                <li class="criteria-item">데이터 기반 의사결정으로 지속적인 확률 개선</li>
+                                                <li class="criteria-item">과외 실패 요인을 사전에 차단하는 예방 시스템 구축</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+
+                                    <div class="scale-card scale-4">
+                                        <div class="scale-header" onclick="toggleScale(this)">
+                                            <span>4점 - 체계적 확률 관리</span>
+                                            <div class="scale-toggle">+</div>
+                                        </div>
+                                        <div class="scale-content">
+                                            <ul class="criteria-list">
+                                                <li class="criteria-item">과외 성공 확률의 중요성을 인식하고 체계적 접근 시도</li>
+                                                <li class="criteria-item">여러 전략을 통합하여 성공률 향상을 위해 노력</li>
+                                                <li class="criteria-item">실패 경험을 분석하여 시스템 개선에 활용</li>
+                                                <li class="criteria-item">확률적 사고를 바탕으로 한 전략적 의사결정</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+
+                                    <div class="scale-card scale-3">
+                                        <div class="scale-header" onclick="toggleScale(this)">
+                                            <span>3점 - 부분적 확률 인식</span>
+                                            <div class="scale-toggle">+</div>
+                                        </div>
+                                        <div class="scale-content">
+                                            <ul class="criteria-list">
+                                                <li class="criteria-item">과외 성공이 확률의 문제임을 어렴풋이 인식</li>
+                                                <li class="criteria-item">일부 요소는 관리하지만 통합적 접근 부족</li>
+                                                <li class="criteria-item">성공 요인보다는 실패 요인에 대한 인식이 더 명확</li>
+                                                <li class="criteria-item">확률 개선을 위한 구체적 방법론 부족</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+
+                                    <div class="scale-card scale-2">
+                                        <div class="scale-header" onclick="toggleScale(this)">
+                                            <span>2점 - 운에 의존적 접근</span>
+                                            <div class="scale-toggle">+</div>
+                                        </div>
+                                        <div class="scale-content">
+                                            <ul class="criteria-list">
+                                                <li class="criteria-item">과외 성공을 주로 운이나 우연에 의존하여 기대</li>
+                                                <li class="criteria-item">확률적 사고 없이 감정적이고 즉흥적인 결정</li>
+                                                <li class="criteria-item">실패했을 때 원인 분석보다 다른 선생님 찾기에만 집중</li>
+                                                <li class="criteria-item">시스템적 접근의 필요성을 인식하지 못함</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+
+                                    <div class="scale-card scale-1">
+                                        <div class="scale-header" onclick="toggleScale(this)">
+                                            <span>1점 - 확률 개념 부재</span>
+                                            <div class="scale-toggle">+</div>
+                                        </div>
+                                        <div class="scale-content">
+                                            <ul class="criteria-list">
+                                                <li class="criteria-item">과외 성공이 확률의 문제라는 인식 자체가 없음</li>
+                                                <li class="criteria-item">"과외만 받으면 될 것"이라는 막연한 믿음</li>
+                                                <li class="criteria-item">성공 요인에 대한 체계적 분석 없이 반복적 실패</li>
+                                                <li class="criteria-item">확률 개선을 위한 노력 없이 현상 유지</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 프로젝트 매니저 역할 탭 -->
+                <div class="tab-content">
+                    <div class="ability-card">
+                        <div class="ability-header">
+                            <div class="ability-icon">🎖️</div>
+                            <div class="ability-title">
+                                <h3>프로젝트 매니저 역할 수행</h3>
+                                <div class="ability-subtitle">'시키는 과외'에서 '설계하는 과외'로 전환</div>
+                            </div>
+                            <div class="ability-stats">
+                                <div class="stat-item">
+                                    <div class="number">시키기</div>
+                                    <div class="label">기존 방식</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="number">설계하기</div>
+                                    <div class="label">새로운 패러다임</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="number">매니저</div>
+                                    <div class="label">부모의 역할</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="ability-body">
+                            <div class="concept-box">
+                                <div class="concept-title">대치동장원장 역할 전환 철학</div>
+                                "많은 부모님들이 과외를 '선생님께 아이를 맡기는 것' 정도로 생각합니다. 하지만 과외의 성패는 전적으로 '학부모의 설계 능력'에 달려있습니다. 부모님은 아이의 학습 여정을 총괄하는 '프로젝트 매니저'가 되어야 합니다."
+                            </div>
+
+                            <div class="methodology-highlight">
+                                <div class="title">🔄 패러다임 전환</div>
+                                <p>수동적 고객 → 능동적 프로젝트 매니저 → 학습 설계자 → 성과 책임자</p>
+                            </div>
+
+                            <div class="key-components">
+                                <div class="component-card">
+                                    <div class="component-title">🎯 목표 설정 주도권</div>
+                                    <div class="component-desc">어떤 과목의 어떤 부분을, 어떤 교재로, 얼마의 기간 동안 지도받을지 명확히 설정</div>
+                                </div>
+                                <div class="component-card">
+                                    <div class="component-title">👥 인력 선발 책임</div>
+                                    <div class="component-desc">목표에 가장 적합한 선생님을 '선발'하며 객관적 검증 절차 주도</div>
+                                </div>
+                                <div class="component-card">
+                                    <div class="component-title">⚙️ 과정 관리 시스템</div>
+                                    <div class="component-desc">수업 과정을 체계적으로 '관리'하고 실시간 모니터링</div>
+                                </div>
+                                <div class="component-card">
+                                    <div class="component-title">📊 성과 평가 권한</div>
+                                    <div class="component-desc">최종적으로 목표 달성 여부를 '평가'하는 전 과정에 주도적 참여</div>
+                                </div>
+                            </div>
+
+                            <div class="quote-box">
+                                <div class="quote-text">과외는 우리 아이에게 부족한 부분을 채우고 강점을 극대화하기 위한 '맞춤 전략'입니다. 따라서 부모님은 단순한 '고객'이 아니라, 아이의 학습 여정을 총괄하는 '프로젝트 매니저'가 되어야 합니다.</div>
+                                <div class="quote-author">- 대치동장원장</div>
+                            </div>
+
+                            <div class="scale-evaluation">
+                                <h4>📊 5단계 평가 기준</h4>
+                                <div class="scale-cards">
+                                    <div class="scale-card scale-5">
+                                        <div class="scale-header" onclick="toggleScale(this)">
+                                            <span>5점 - 완벽한 프로젝트 매니저</span>
+                                            <div class="scale-toggle">+</div>
+                                        </div>
+                                        <div class="scale-content">
+                                            <ul class="criteria-list">
+                                                <li class="criteria-item">과외 전 과정의 기획-실행-평가를 주도적으로 총괄</li>
+                                                <li class="criteria-item">목표 설정부터 성과 평가까지 체계적인 프로젝트 관리</li>
+                                                <li class="criteria-item">선생님을 파트너로 인식하고 협력적 관계 구축</li>
+                                                <li class="criteria-item">과외를 전체 교육 전략의 일부로 통합 관리</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+
+                                    <div class="scale-card scale-4">
+                                        <div class="scale-header" onclick="toggleScale(this)">
+                                            <span>4점 - 능동적 관리자</span>
+                                            <div class="scale-toggle">+</div>
+                                        </div>
+                                        <div class="scale-content">
+                                            <ul class="criteria-list">
+                                                <li class="criteria-item">과외의 방향성과 목표를 주도적으로 설정</li>
+                                                <li class="criteria-item">선생님과의 소통을 통해 과정을 적극적으로 관리</li>
+                                                <li class="criteria-item">문제 발생 시 해결책을 모색하는 책임감 있는 태도</li>
+                                                <li class="criteria-item">과외 성과에 대해 부모로서의 책임을 인식</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+
+                                    <div class="scale-card scale-3">
+                                        <div class="scale-header" onclick="toggleScale(this)">
+                                            <span>3점 - 부분적 참여</span>
+                                            <div class="scale-toggle">+</div>
+                                        </div>
+                                        <div class="scale-content">
+                                            <ul class="criteria-list">
+                                                <li class="criteria-item">과외에 관심은 있지만 체계적 관리는 부족</li>
+                                                <li class="criteria-item">선생님과의 관계에서 수동적이고 의존적인 태도</li>
+                                                <li class="criteria-item">문제 상황에서 적극적 해결보다는 관망하는 경향</li>
+                                                <li class="criteria-item">과외 성과를 주로 선생님의 역량에 의존하여 기대</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+
+                                    <div class="scale-card scale-2">
+                                        <div class="scale-header" onclick="toggleScale(this)">
+                                            <span>2점 - 수동적 고객</span>
+                                            <div class="scale-toggle">+</div>
+                                        </div>
+                                        <div class="scale-content">
+                                            <ul class="criteria-list">
+                                                <li class="criteria-item">과외를 단순한 교육 서비스 구매로 인식</li>
+                                                <li class="criteria-item">선생님에게 모든 것을 맡기고 방관하는 태도</li>
+                                                <li class="criteria-item">과외 과정에 대한 관심과 개입 부족</li>
+                                                <li class="criteria-item">성과 부진 시 선생님 탓으로만 돌리는 경향</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+
+                                    <div class="scale-card scale-1">
+                                        <div class="scale-header" onclick="toggleScale(this)">
+                                            <span>1점 - 완전한 방임</span>
+                                            <div class="scale-toggle">+</div>
+                                        </div>
+                                        <div class="scale-content">
+                                            <ul class="criteria-list">
+                                                <li class="criteria-item">부모 역할에 대한 이해 부족으로 완전한 방관자적 태도</li>
+                                                <li class="criteria-item">과외 시작 후 결과가 나올 때까지 무관심</li>
+                                                <li class="criteria-item">프로젝트 매니저 역할의 필요성을 인식하지 못함</li>
+                                                <li class="criteria-item">과외 실패를 시스템이 아닌 개인의 문제로만 인식</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 현재 점수 저장
+        let currentScores = [2, 2, 2, 3, 2, 2];
+        let currentTab = 0;
+
+        // 차트 설정
+        const canvas = document.getElementById('hexChart');
+        const ctx = canvas.getContext('2d');
+        const centerX = canvas.width / 2;
+        const centerY = canvas.height / 2;
+        const maxRadius = 160;
+        const colors = [
+            '#e74c3c', '#f39c12', '#f1c40f', 
+            '#2ecc71', '#3498db', '#9b59b6'
+        ];
+        const labels = ['목표설계', '정보극복', '선발시스템', '관리시스템', '확률개선', '매니저역할'];
+
+        // 육각형 포인트 계산
+        function getHexagonPoint(centerX, centerY, radius, index) {
+            const angle = (Math.PI / 3) * index - Math.PI / 2;
+            return {
+                x: centerX + Math.cos(angle) * radius,
+                y: centerY + Math.sin(angle) * radius
+            };
+        }
+
+        // 차트 그리기
+        function drawChart() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // 배경 격자 그리기 (5단계)
+            for (let i = 1; i <= 5; i++) {
+                const radius = (maxRadius / 5) * i;
+                ctx.beginPath();
+                ctx.strokeStyle = i === 5 ? '#ddd' : '#f5f5f5';
+                ctx.lineWidth = i === 5 ? 2 : 1;
+                
+                for (let j = 0; j < 6; j++) {
+                    const point = getHexagonPoint(centerX, centerY, radius, j);
+                    if (j === 0) {
+                        ctx.moveTo(point.x, point.y);
+                    } else {
+                        ctx.lineTo(point.x, point.y);
+                    }
+                }
+                ctx.closePath();
+                ctx.stroke();
+            }
+
+            // 축선 그리기
+            ctx.strokeStyle = '#e0e0e0';
+            ctx.lineWidth = 1;
+            for (let i = 0; i < 6; i++) {
+                const point = getHexagonPoint(centerX, centerY, maxRadius, i);
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.lineTo(point.x, point.y);
+                ctx.stroke();
+            }
+
+            // 데이터 영역 그리기
+            const gradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, maxRadius);
+            gradient.addColorStop(0, 'rgba(102, 126, 234, 0.3)');
+            gradient.addColorStop(1, 'rgba(102, 126, 234, 0.1)');
+            
+            ctx.beginPath();
+            ctx.fillStyle = gradient;
+            ctx.strokeStyle = '#667eea';
+            ctx.lineWidth = 3;
+
+            for (let i = 0; i < 6; i++) {
+                const radius = (maxRadius / 5) * currentScores[i];
+                const point = getHexagonPoint(centerX, centerY, radius, i);
+                if (i === 0) {
+                    ctx.moveTo(point.x, point.y);
+                } else {
+                    ctx.lineTo(point.x, point.y);
+                }
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // 데이터 포인트 그리기
+            for (let i = 0; i < 6; i++) {
+                const radius = (maxRadius / 5) * currentScores[i];
+                const point = getHexagonPoint(centerX, centerY, radius, i);
+                
+                // 외곽 원
+                ctx.beginPath();
+                ctx.fillStyle = colors[i];
+                ctx.arc(point.x, point.y, 8, 0, 2 * Math.PI);
+                ctx.fill();
+                
+                // 내부 원
+                ctx.beginPath();
+                ctx.fillStyle = 'white';
+                ctx.arc(point.x, point.y, 5, 0, 2 * Math.PI);
+                ctx.fill();
+
+                // 점수 표시
+                ctx.fillStyle = colors[i];
+                ctx.font = 'bold 12px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(currentScores[i], point.x, point.y + 4);
+            }
+
+            // 라벨 그리기
+            ctx.fillStyle = '#333';
+            ctx.font = 'bold 13px sans-serif';
+            ctx.textAlign = 'center';
+            
+            for (let i = 0; i < 6; i++) {
+                const point = getHexagonPoint(centerX, centerY, maxRadius + 30, i);
+                const lines = labels[i].match(/.{1,2}/g) || [labels[i]];
+                
+                lines.forEach((line, lineIndex) => {
+                    ctx.fillText(line, point.x, point.y + (lineIndex - (lines.length - 1) / 2) * 16);
+                });
+            }
+
+            updateScoreDisplay();
+        }
+
+        // 점수 표시 업데이트
+        function updateScoreDisplay() {
+            const total = currentScores.reduce((sum, score) => sum + score, 0);
+            const average = total / 6;
+            
+            // 성공률 계산 (간단한 공식: 평균 점수 기반)
+            let successRate;
+            if (average >= 4.5) successRate = 90;
+            else if (average >= 3.5) successRate = 70;
+            else if (average >= 2.5) successRate = 40;
+            else if (average >= 1.5) successRate = 20;
+            else successRate = 9;
+
+            document.getElementById('totalScore').textContent = total.toFixed(1);
+            document.getElementById('avgScore').textContent = average.toFixed(1);
+            document.getElementById('successRate').textContent = successRate + '%';
+            document.getElementById('overlayScore').textContent = total.toFixed(1);
+
+            // 프로그레스 바 업데이트
+            document.getElementById('totalProgress').style.width = (total / 30 * 100) + '%';
+            document.getElementById('avgProgress').style.width = (average / 5 * 100) + '%';
+            document.getElementById('successProgress').style.width = successRate + '%';
+        }
+
+        // 프로필 설정
+        function setProfile(type) {
+            const profiles = {
+                'ideal': [5, 5, 5, 5, 5, 5],
+                'high': [4, 4, 4, 4, 4, 4],
+                'mid': [3, 3, 3, 3, 3, 3],
+                'low': [2, 2, 2, 2, 2, 2],
+                'need': [1, 1, 1, 1, 1, 1],
+                'custom': [3, 4, 2, 5, 3, 4],
+                'prob9': [1, 1, 2, 1, 1, 1],  // 9% 확률 프로필
+                'prob90': [5, 5, 5, 5, 5, 5]   // 90% 확률 프로필
+            };
+
+            if (profiles[type]) {
+                currentScores = [...profiles[type]];
+                drawChart();
+            }
+        }
+
+        // 탭 전환
+        function showTab(index) {
+            const tabs = document.querySelectorAll('.tab');
+            const contents = document.querySelectorAll('.tab-content');
+
+            tabs.forEach(tab => tab.classList.remove('active'));
+            contents.forEach(content => content.classList.remove('active'));
+
+            tabs[index].classList.add('active');
+            contents[index].classList.add('active');
+            currentTab = index;
+        }
+
+        // 척도 카드 토글
+        function toggleScale(header) {
+            const content = header.nextElementSibling;
+            const toggle = header.querySelector('.scale-toggle');
+            const isActive = content.classList.contains('active');
+            
+            // 모든 카드 닫기
+            document.querySelectorAll('.scale-content').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.scale-toggle').forEach(t => t.textContent = '+');
+            
+            if (!isActive) {
+                content.classList.add('active');
+                toggle.textContent = '−';
+            }
+        }
+
+        // 차트 클릭 이벤트 (맞춤 설정용)
+        canvas.addEventListener('click', function(event) {
+            const rect = canvas.getBoundingClientRect();
+            const x = event.clientX - rect.left;
+            const y = event.clientY - rect.top;
+            
+            // 클릭 위치가 어느 영역에 해당하는지 계산
+            const dx = x - centerX;
+            const dy = y - centerY;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+            
+            if (distance <= maxRadius && distance >= 20) {
+                let angle = Math.atan2(dy, dx) + Math.PI / 2;
+                if (angle < 0) angle += 2 * Math.PI;
+                
+                const sectorIndex = Math.floor((angle + Math.PI / 6) / (Math.PI / 3)) % 6;
+                const newScore = Math.max(1, Math.min(5, Math.round((distance / maxRadius) * 5)));
+                
+                currentScores[sectorIndex] = newScore;
+                drawChart();
+            }
+        });
+
+        // 초기화
+        drawChart();
+
+        // 반응형 대응
+        window.addEventListener('resize', function() {
+            setTimeout(() => {
+                drawChart();
+            }, 100);
+        });
+    </script>
+</body>
+</html>
